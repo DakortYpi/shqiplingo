@@ -1,11 +1,16 @@
-// Free, natural-sounding Standard Albanian audio engine
-// Primary: MyMemory TTS (more natural Albanian, free, no key)
-// Secondary: Google TTS stream fallback
-// Tertiary: SpeechSynthesis fallback
+// Standard Albanian audio engine
+// Primary: Pre-generated static MP3s (Microsoft Neural sq-AL-AnilaNeural, replaceable with human recordings)
+// Fallback: MyMemory TTS -> Google TTS stream -> Browser SpeechSynthesis
+
+import { AUDIO_MANIFEST } from '../data/audioManifest';
+
+const BASE_PREFIX = process.env.NEXT_PUBLIC_BASE_PATH
+  ? `/${process.env.NEXT_PUBLIC_BASE_PATH.replace(/^\/+|\/+$/g, '')}`
+  : '';
 
 class SoundManager {
   private audioCtx: AudioContext | null = null;
-  private audioCache = new Map<string, string>(); // text -> object URL
+  private audioCache = new Map<string, string>(); // text -> blob or static URL
   private speechRate = 0.95;
   private currentAudio: HTMLAudioElement | null = null;
 
@@ -29,7 +34,7 @@ class SoundManager {
     return this.speechRate;
   }
 
-  // Pleasant success chime C5 → E5 → G5
+  // Pleasant success chime C5 -> E5 -> G5
   playCorrectSound() {
     try {
       const ctx = this.getAudioContext();
@@ -69,27 +74,17 @@ class SoundManager {
     } catch {}
   }
 
-  // Split long text into natural chunks at sentence boundaries
-  private splitChunks(text: string): string[] {
-    const chunks = text.split(/(?<=[.!?,;])\s+/).filter(Boolean);
-    return chunks.length ? chunks : [text];
+  private playUrl(url: string): Promise<boolean> {
+    return new Promise((resolve) => {
+      const audio = new Audio(url);
+      audio.playbackRate = this.speechRate;
+      this.currentAudio = audio;
+      audio.onended = () => resolve(true);
+      audio.onerror = () => resolve(false);
+      audio.play().catch(() => resolve(false));
+    });
   }
 
-  // Play an array of audio URLs sequentially with natural pauses
-  private async playSequential(urls: string[], pause = 180): Promise<void> {
-    for (const url of urls) {
-      await new Promise<void>((resolve) => {
-        const audio = new Audio(url);
-        audio.playbackRate = this.speechRate;
-        this.currentAudio = audio;
-        audio.onended = () => setTimeout(resolve, pause);
-        audio.onerror = () => resolve();
-        audio.play().catch(() => resolve());
-      });
-    }
-  }
-
-  // Fetch MyMemory TTS audio and return blob URL (or null on failure)
   private async fetchMyMemory(text: string): Promise<string | null> {
     const cached = this.audioCache.get('mm:' + text);
     if (cached) return cached;
@@ -107,41 +102,31 @@ class SoundManager {
     }
   }
 
-  // Speaks Standard Albanian — tries MyMemory first, then Google TTS, then SpeechSynthesis
+  // Speaks Standard Albanian: local pre-generated MP3 first, then TTS fallbacks
   async speakAlbanian(text: string) {
     if (typeof window === 'undefined' || !text.trim()) return;
-    // Stop any currently playing audio
     if (this.currentAudio) {
       this.currentAudio.pause();
       this.currentAudio = null;
     }
     const cleanText = text.trim();
-    const chunks = this.splitChunks(cleanText);
 
-    // 1. Try MyMemory TTS (most natural for Albanian)
-    try {
-      const urls: string[] = [];
-      for (const chunk of chunks) {
-        const url = await this.fetchMyMemory(chunk);
-        if (!url) throw new Error('MyMemory failed');
-        urls.push(url);
-      }
-      await this.playSequential(urls, 180);
-      return;
-    } catch {}
+    // 1. Primary: Pre-generated static MP3 (sq-AL-AnilaNeural or human recording)
+    const staticFile = AUDIO_MANIFEST[cleanText];
+    if (staticFile) {
+      const ok = await this.playUrl(`${BASE_PREFIX}/audio/${staticFile}`);
+      if (ok) return;
+    }
 
-    // 2. Fallback: Google TTS stream (also free, no key)
-    try {
-      const googleUrl = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=sq&q=${encodeURIComponent(cleanText)}&speed=${this.speechRate}`;
-      const audio = new Audio(googleUrl);
-      audio.playbackRate = this.speechRate;
-      this.currentAudio = audio;
-      const p = audio.play();
-      if (p) await p.catch(() => { throw new Error('Google TTS blocked'); });
-      return;
-    } catch {}
+    // 2. Fallback: MyMemory TTS for dynamic/unlisted phrases
+    const mmUrl = await this.fetchMyMemory(cleanText);
+    if (mmUrl && (await this.playUrl(mmUrl))) return;
 
-    // 3. Final fallback: browser SpeechSynthesis
+    // 3. Fallback: Google TTS stream
+    const googleUrl = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=sq&q=${encodeURIComponent(cleanText)}&speed=${this.speechRate}`;
+    if (await this.playUrl(googleUrl)) return;
+
+    // 4. Final fallback: browser SpeechSynthesis
     this.fallbackSpeechSynthesis(cleanText);
   }
 
@@ -151,7 +136,7 @@ class SoundManager {
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.rate = this.speechRate;
-      utterance.pitch = 1.05;
+      utterance.pitch = 1.0;
       const voices = window.speechSynthesis.getVoices();
       const sqVoice = voices.find((v) => v.lang.startsWith('sq') || v.lang.includes('Albanian'));
       if (sqVoice) {
