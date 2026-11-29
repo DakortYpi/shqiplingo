@@ -82,6 +82,7 @@ export interface UserStats {
   soundEnabled: boolean;
   dailyGoalXp: number;
   todayXp: number;
+  hasSeenIntro?: boolean;
 }
 
 export interface TutorScenario {

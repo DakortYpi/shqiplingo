@@ -10,13 +10,23 @@ import { ReviewTab } from '../components/review/ReviewTab';
 import { TutorTab } from '../components/tutor/TutorTab';
 import { ProfileTab } from '../components/profile/ProfileTab';
 import { LessonModal } from '../components/learning/LessonModal';
-import { getLessonById } from '../data/lessons';
+import { getLessonById, allUnits } from '../data/lessons';
 import GameHub from '../components/games/GameHub';
+import { IntroModal } from '../components/onboarding/IntroModal';
 
 function AppContent() {
-  const { activeTab, activeLessonId, closeLesson } = useApp();
+  const { activeTab, setActiveTab, activeLessonId, startLesson, closeLesson, showIntro, completeIntro } = useApp();
 
   const currentActiveLesson = activeLessonId ? getLessonById(activeLessonId) : null;
+
+  const handleIntroComplete = (launchFirstLesson?: boolean) => {
+    completeIntro();
+    if (launchFirstLesson) {
+      setActiveTab('lernen');
+      const firstLessonId = allUnits[0]?.lessons[0]?.id;
+      if (firstLessonId) startLesson(firstLessonId);
+    }
+  };
 
   return (
     <MobileContainer>
@@ -38,6 +48,11 @@ function AppContent() {
       {/* Active Lesson Modal */}
       {currentActiveLesson && (
         <LessonModal lesson={currentActiveLesson} onClose={closeLesson} />
+      )}
+
+      {/* Beginner-Friendly Onboarding Intro */}
+      {showIntro && (
+        <IntroModal onComplete={handleIntroComplete} onSkip={completeIntro} />
       )}
     </MobileContainer>
   );

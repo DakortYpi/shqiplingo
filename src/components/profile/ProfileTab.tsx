@@ -1,12 +1,12 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Flame, Sparkles, Trophy, Heart, Volume2, RotateCcw, CheckCircle, Shield, Play } from 'lucide-react';
+import { Flame, Sparkles, Trophy, Heart, Volume2, RotateCcw, CheckCircle, Shield, Play, Compass } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { soundManager } from '../../utils/audio';
 
 export function ProfileTab() {
-  const { stats, refillHearts, toggleSound } = useApp();
+  const { stats, refillHearts, toggleSound, openIntro } = useApp();
   const [isSlowMode, setIsSlowMode] = useState(false);
 
   const masteredCount = stats.reviewCards.filter((c) => c.learned).length;
@@ -152,6 +152,14 @@ export function ProfileTab() {
             Auffüllen
           </button>
         </div>
+
+        <button
+          onClick={openIntro}
+          className="w-full py-2.5 text-xs font-bold text-slate-600 hover:text-red-600 bg-slate-50 hover:bg-red-50 rounded-xl transition flex items-center justify-center space-x-1.5 border border-slate-200"
+        >
+          <Compass className="w-3.5 h-3.5" />
+          <span>Einführung erneut ansehen</span>
+        </button>
 
         <button
           onClick={handleReset}

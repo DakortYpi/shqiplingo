@@ -20,6 +20,9 @@ interface AppContextType {
   activeLessonId: string | null;
   startLesson: (lessonId: string) => void;
   closeLesson: () => void;
+  showIntro: boolean;
+  openIntro: () => void;
+  completeIntro: () => void;
 }
 
 const STORAGE_KEY = 'shqiplingo_user_stats';
@@ -59,6 +62,7 @@ const initialStats: UserStats = {
   soundEnabled: true,
   dailyGoalXp: 50,
   todayXp: 20,
+  hasSeenIntro: false,
 };
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -67,6 +71,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [stats, setStats] = useState<UserStats>(initialStats);
   const [activeTab, setActiveTab] = useState<TabType>('lernen');
   const [activeLessonId, setActiveLessonId] = useState<string | null>(null);
+  const [showIntro, setShowIntro] = useState(false);
   const [isHydrated, setIsHydrated] = useState(false);
 
   useEffect(() => {
@@ -75,9 +80,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (saved) {
         const parsed = JSON.parse(saved);
         setStats(parsed);
+        if (!parsed.hasSeenIntro) setShowIntro(true);
+      } else {
+        setShowIntro(true);
       }
     } catch {
-      // Ignore parse errors
+      setShowIntro(true);
     }
     setIsHydrated(true);
   }, []);
@@ -165,6 +173,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const startLesson = (lessonId: string) => setActiveLessonId(lessonId);
   const closeLesson = () => setActiveLessonId(null);
+  const openIntro = () => setShowIntro(true);
+  const completeIntro = () => {
+    setShowIntro(false);
+    setStats((prev) => ({ ...prev, hasSeenIntro: true }));
+  };
 
   return (
     <AppContext.Provider
@@ -182,6 +195,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         activeLessonId,
         startLesson,
         closeLesson,
+        showIntro,
+        openIntro,
+        completeIntro,
       }}
     >
       {children}
