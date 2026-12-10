@@ -1,56 +1,38 @@
-# ShqipLingo 🇦🇱 - Albanisch lernen auf Deutsch
+# ShqipLingo 🇦🇱 — Albanisch lernen auf Deutsch
 
-Eine moderne, mobile-first Web-App (PWA) zum spielerischen Erlernen des Standardalbanischen (*Gjuha Standarde Shqipe*) für Deutschsprachige. Sie kombiniert einen Duolingo-ähnlichen Lernpfad mit interaktiven Lerneinheiten, Smart Flashcards und einem kontextuellen KI-Tutor.
+Eine kostenlose, mobile-first Web-App zum spielerischen Lernen von **Standardalbanisch** (*Gjuha Standarde Shqipe*) für Deutschsprachige — direkt im Browser, ohne Anmeldung.
 
-![ShqipLingo Preview](https://img.shields.io/badge/Next.js-16-black?style=for-the-badge&logo=next.js)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue?style=for-the-badge&logo=typescript)
+### 👉 [Jetzt online spielen: dakortypi.github.io/shqiplingo](https://dakortypi.github.io/shqiplingo/)
+
+[![Live Demo](https://img.shields.io/badge/Live_App-Jetzt_spielen-e11d48?style=for-the-badge&logo=githubpages&logoColor=white)](https://dakortypi.github.io/shqiplingo/)
+![Next.js](https://img.shields.io/badge/Next.js-16-black?style=for-the-badge&logo=next.js)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?style=for-the-badge&logo=typescript)
 ![TailwindCSS](https://img.shields.io/badge/Tailwind-CSS-38bdf8?style=for-the-badge&logo=tailwind-css)
-![GitHub Pages](https://img.shields.io/badge/GitHub_Pages-Ready-2ea44f?style=for-the-badge&logo=github)
 
 ---
 
-## 🌟 Hauptfunktionen
+## ✨ Was dich erwartet
 
-1. **Gamifizierter Lernpfad ("Lernen")**:
-   - **Tage-Serie (Streak)** mit Flammen-Icon, **XP-Belohnungen** und **5 Herzen** mit Auffüllung.
-   - 3 Einheiten mit je 3 interaktiven Lektionen:
-     - **Einheit 1**: Begrüßungen & Grundlagen (*Përshëndetje dhe Bazat*)
-     - **Einheit 2**: Im Café & Essen (*Në Kafe dhe Ushqimi*)
-     - **Einheit 3**: Familie & Alltag (*Familja dhe Përditshmëria*)
-2. **Interaktive Lektionen-Engine**:
-   - Multiple-Choice Übersetzung (Albanisch ↔ Deutsch).
-   - Satzbaukasten mit Wort-Kacheln (*Word Bank*).
-   - Wortpaare verbinden (*Matching Pairs*).
-   - **"Warum?"-Grammatik-Erklärungen**: Detaillierte Erklärungen im Vergleich zur deutschen Grammatik (z.B. nachgestellter bestimmter Artikel, Konjunktiv mit *të*, Verneinung mit *nuk*).
-   - **Sprachausgabe**: Standardalbanische Aussprache per Web Speech API.
-3. **Smart Wiederholen ("Wiederholen")**:
-   - Fehlerhafte Wörter werden automatisch im Karteikarten-Deck gespeichert.
-   - Smooth 3D-Flip Animation (Albanisch ↔ Deutsch).
-   - Vokabeln als "Gelernt" markieren oder weiter üben.
-4. **KI-Tutor ("KI-Tutor")**:
-   - Rollenspiele für Alltagssituationen:
-     - *Kaffee bestellen in Tirana (Blloku)*
-     - *Sich vorstellen im Hostel (Shkodra)*
-     - *Auf dem Basar in Kruja*
-   - Geduldige albanische Antworten, deutsche Übersetzungen und Grammatik-Tipps.
-5. **Profil & Statistiken ("Profil")**:
-   - Rangstufe (*Fillestar*), Gesamt-XP, gemeisterte Lektionen & Wortschatz.
+- **Anfänger-Einführung (überspringbar):** Kurzer Einstieg zu albanischen Lauten (`ë`, `ç`, `sh`, `xh`) und den ersten Wörtern.
+- **5 Lerneinheiten (je 3 Lektionen):**
+  1. Begrüßungen & Grundlagen (*Përshëndetje dhe Bazat*)
+  2. Im Café & Essen (*Në Kafe dhe Ushqimi*)
+  3. Familie & Alltag (*Familja dhe Përditshmëria*)
+  4. Geschichte & Tradition (*Historia dhe Tradita* — Skanderbeg, Illyrer, Besa)
+  5. Zahlen, Lek & Markt (*Numrat, Leku dhe Pazari*)
+- **Abwechslungsreiche Übungen:** Multiple-Choice, Satzbaukasten, Wortpaare & **„Warum?“**-Grammatik-Tipps im Vergleich zum Deutschen.
+- **Klare Sprachausgabe:** Vorgenerierte Standardalbanisch-Audios (`sq-AL-AnilaNeural`) mit Geschwindigkeitsregler (`0.8x` / `1.0x`).
+- **Mini-Spiele („Spiele“):** *Word Blitz* und *Zahlen-Dash* auf Zeit für extra XP.
+- **Smart-Karteikarten („Wiederholen“):** Fehler landen automatisch als 3D-Lernkarten im Deck.
+- **KI-Tutor („KI-Tutor“):** Alltagsszenarien (z. B. Café in Tirana, Basar in Kruja, Pazari i Ri) mit Übersetzung und Grammatik-Feedback.
 
 ---
 
-## 🚀 GitHub Pages Bereitstellung
+## 🛠️ Lokal starten (für Entwickler)
 
-Das Repository enthält eine automatisierte GitHub Actions Workflow-Datei (`.github/workflows/deploy.yml`):
+```bash
+npm install
+npm run dev
+```
 
-1. **Repository auf GitHub erstellen** (z.B. `shqiplingo`).
-2. **Code pushen**:
-   ```bash
-   git remote add origin https://github.com/<DEIN-BENUTZERNAME>/<REPO-NAME>.git
-   git branch -M main
-   git push -u origin main
-   ```
-3. **GitHub Pages aktivieren**:
-   - Gehe in deinem GitHub-Repository auf **Settings** → **Pages**.
-   - Wähle unter **Build and deployment** > **Source**: **GitHub Actions**.
-   - Nach wenigen Augenblicken ist deine App live unter:  
-     `https://<DEIN-BENUTZERNAME>.github.io/<REPO-NAME>/`
+Die App wird automatisch über GitHub Actions (`.github/workflows/deploy.yml`) als statische Seite auf **GitHub Pages** veröffentlicht.
