@@ -1,12 +1,14 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Flame, Sparkles, Heart, Volume2, VolumeX, Plus } from 'lucide-react';
+import { Flame, Sparkles, Heart, Volume2, VolumeX, Plus, BookOpen } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import { VocabularyDrawer } from '../vocabulary/VocabularyDrawer';
 
 export function TopHeader() {
   const { stats, refillHearts, toggleSound } = useApp();
   const [showHeartModal, setShowHeartModal] = useState(false);
+  const [showVocab, setShowVocab] = useState(false);
 
   return (
     <>
@@ -31,6 +33,16 @@ export function TopHeader() {
         >
           <Heart className={`w-4 h-4 fill-rose-500 text-rose-500 ${stats.hearts <= 1 ? 'animate-heart-beat' : ''}`} />
           <span>{stats.hearts}</span>
+        </button>
+
+        {/* Vocabulary Side Drawer Button */}
+        <button
+          onClick={() => setShowVocab(true)}
+          className="flex items-center space-x-1 px-2.5 py-1 rounded-full bg-slate-100 hover:bg-red-50 border border-slate-200 hover:border-red-200 text-slate-700 hover:text-red-600 font-bold text-xs shadow-xs transition active:scale-95"
+          title="Vokabelheft öffnen"
+        >
+          <BookOpen className="w-3.5 h-3.5" />
+          <span>Vokabeln</span>
         </button>
 
         {/* Audio Toggle */}
@@ -80,6 +92,8 @@ export function TopHeader() {
           </div>
         </div>
       )}
+      {/* Vocabulary Side Drawer */}
+      {showVocab && <VocabularyDrawer onClose={() => setShowVocab(false)} />}
     </>
   );
 }
